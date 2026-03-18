@@ -1,0 +1,7 @@
+{
+  "name": "poke-versity",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
