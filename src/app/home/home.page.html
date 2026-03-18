@@ -1,20 +1,82 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
+  <ion-toolbar color="primary">
     <ion-title>
-      Blank
+      PokéVersity
     </ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-searchbar (ionInput)="onSearch($event)" placeholder="Buscar Pokémon..." animated="true"></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="ion-padding">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
+      <ion-title size="large">PokéVersity</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
-  </div>
+  <ion-grid>
+    <!-- Skeleton Loaders -->
+    <ion-row *ngIf="isLoading && pokemonList.length === 0">
+      <ion-col size="6" size-md="4" size-lg="3" *ngFor="let i of skeletonArray">
+        <ion-card class="pokemon-card skeleton-card">
+          <ion-skeleton-text animated style="width: 40px; height: 16px; margin: 12px auto 0; border-radius: 4px;"></ion-skeleton-text>
+          
+          <div class="image-container">
+            <ion-skeleton-text animated style="width: 100px; height: 100px; border-radius: 50%;"></ion-skeleton-text>
+          </div>
+
+          <ion-card-header>
+            <ion-skeleton-text animated style="width: 70%; height: 24px; margin: 0 auto; border-radius: 4px;"></ion-skeleton-text>
+          </ion-card-header>
+
+          <ion-card-content>
+            <div class="badges-container">
+              <ion-skeleton-text animated style="width: 50px; height: 20px; border-radius: 12px;"></ion-skeleton-text>
+              <ion-skeleton-text animated style="width: 50px; height: 20px; border-radius: 12px;"></ion-skeleton-text>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+
+    <!-- Pokémon Grid -->
+    <ion-row *ngIf="!isLoading || pokemonList.length > 0">
+      <ion-col size="6" size-md="4" size-lg="3" *ngFor="let pokemon of filteredPokemonList">
+        <ion-card class="pokemon-card">
+          <div class="pokemon-id">#{{ pokemon.id.toString().padStart(3, '0') }}</div>
+          
+          <div class="image-container">
+            <ion-img *ngIf="pokemon.image" [src]="pokemon.image" [alt]="pokemon.name" class="pokemon-image"></ion-img>
+            <ion-icon *ngIf="!pokemon.image" name="help-circle-outline" style="font-size: 64px; color: var(--ion-color-medium);"></ion-icon>
+          </div>
+
+          <ion-card-header>
+            <ion-card-title class="pokemon-name">{{ pokemon.name }}</ion-card-title>
+          </ion-card-header>
+
+          <ion-card-content>
+            <div class="badges-container">
+              <ion-badge *ngFor="let type of pokemon.types" [color]="getTypeColor(type)" class="type-badge">
+                {{ type }}
+              </ion-badge>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+
+    <!-- Empty State -->
+    <ion-row *ngIf="!isLoading && filteredPokemonList.length === 0">
+      <ion-col size="12" class="ion-text-center ion-padding-top">
+        <ion-icon name="search-outline" style="font-size: 64px; color: var(--ion-color-medium);"></ion-icon>
+        <p style="color: var(--ion-color-medium); font-size: 1.1rem;">No se encontraron Pokémon con ese nombre.</p>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-infinite-scroll (ionInfinite)="loadPokemon($event)">
+    <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Cargando más Pokémon..."></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
 </ion-content>
